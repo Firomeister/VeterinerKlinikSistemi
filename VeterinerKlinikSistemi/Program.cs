@@ -1,4 +1,14 @@
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinikSistemi.Models.Veri;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Veritabanı Bağlantısı (SQLite)
+var baglantiDizesi = builder.Configuration.GetConnectionString("VarsayilanBaglanti")
+    ?? throw new InvalidOperationException("'VarsayilanBaglanti' bulunamadı.");
+
+builder.Services.AddDbContext<UygulamaDbContext>(options =>
+    options.UseSqlite(baglantiDizesi));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -24,6 +34,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
 
 app.Run();

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace VeterinerKlinikSistemi.Models.Veri
+namespace VeterinerKlinikSistemi.Veri
 {
     public class VeriTabanıBaslatici : Controller
     {

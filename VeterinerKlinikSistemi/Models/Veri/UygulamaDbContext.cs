@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace VeterinerKlinikSistemi.Models.Veri
 {
-    public class UygulamaDbContext : Controller
+    public class UygulamaDbContext : DbContext
     {
-        public IActionResult Index()
+        public UygulamaDbContext(DbContextOptions<UygulamaDbContext> options)
+            : base(options)
         {
-            return View();
         }
     }
 }
