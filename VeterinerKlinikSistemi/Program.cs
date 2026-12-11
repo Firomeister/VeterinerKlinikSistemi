@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using VeterinerKlinikSistemi.Models.Varliklar;
 using VeterinerKlinikSistemi.Models.Veri;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,22 +12,46 @@ var baglantiDizesi = builder.Configuration.GetConnectionString("VarsayilanBaglan
 builder.Services.AddDbContext<UygulamaDbContext>(options =>
     options.UseSqlite(baglantiDizesi));
 
-// Add services to the container.
+// ASP.NET Core Identity ve Rol Yapılandırması ("sau" şifresine izin verecek şekilde)
+builder.Services.AddIdentity<UygulamaKullanicisi, IdentityRole>(options =>
+{
+    options.Password.RequireDigit = false;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 3;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<UygulamaDbContext>()
+.AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/GirisYap";
+    options.AccessDeniedPath = "/Hesap/ErisimEngellendi";
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Başlangıç verilerini (Roller ve Admin hesabı) veritabanına ekle
+using (var kapsam = app.Services.CreateScope())
+{
+    var servisler = kapsam.ServiceProvider;
+    await VeritabaniBaslatici.BaslatAsync(servisler);
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication(); // Kimlik doğrulama (Authorization'dan önce olmalı)
 app.UseAuthorization();
 
 app.MapStaticAssets();
