@@ -1,0 +1,40 @@
+﻿@model VeterinerKlinikSistemi.Models.Varliklar.Klinik
+@{
+    ViewData["Title"] = "Klinik Ekle";
+}
+
+<h2>Klinik Ekle</h2>
+<form asp-action="KlinikEkle" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Adres" class="form-label"></label>
+        <input asp-for="Adres" class="form-control" />
+        <span asp-validation-for="Adres" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" />
+        <span asp-validation-for="Telefon" class="text-danger"></span>
+    </div>
+    <div class="row mb-3">
+        <div class="col">
+            <label asp-for="AcilisSaati" class="form-label">Açılış Saati</label>
+            <input asp-for="AcilisSaati" type="time" class="form-control" />
+            <span asp-validation-for="AcilisSaati" class="text-danger"></span>
+        </div>
+        <div class="col">
+            <label asp-for="KapanisSaati" class="form-label">Kapanış Saati</label>
+            <input asp-for="KapanisSaati" type="time" class="form-control" />
+            <span asp-validation-for="KapanisSaati" class="text-danger"></span>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a asp-action="Klinikler" class="btn btn-secondary">İptal</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
