@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikSistemi.Models.Varliklar;
 using VeterinerKlinikSistemi.Models.Veri;
+using VeterinerKlinikSistemi.Models.GorunumModelleri;
 
 namespace VeterinerKlinikSistemi.Controllers
 {
@@ -137,6 +138,192 @@ namespace VeterinerKlinikSistemi.Controllers
                 await _baglam.SaveChangesAsync();
             }
             return RedirectToAction(nameof(Hizmetler));
+        }
+
+        // ==================== VETERİNER CRUD ====================
+        public async Task<IActionResult> Veterinerler()
+        {
+            var veterinerler = await _baglam.Veterinerler
+                .Include(v => v.Klinik)
+                .Include(v => v.VeterinerHizmetler)
+                    .ThenInclude(vh => vh.Hizmet)
+                .Include(v => v.MusaitlikSaatleri)
+                .ToListAsync();
+
+            return View(veterinerler);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> VeterinerEkle()
+        {
+            ViewBag.Klinikler = new SelectList(await _baglam.Klinikler.ToListAsync(), "Id", "Ad");
+            ViewBag.Hizmetler = await _baglam.Hizmetler.ToListAsync();
+            return View(new VeterinerFormVm());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VeterinerEkle(VeterinerFormVm model)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Klinikler = new SelectList(await _baglam.Klinikler.ToListAsync(), "Id", "Ad", model.KlinikId);
+                ViewBag.Hizmetler = await _baglam.Hizmetler.ToListAsync();
+                return View(model);
+            }
+
+            var veteriner = new Veteriner
+            {
+                AdSoyad = model.AdSoyad,
+                UzmanlikAlani = model.UzmanlikAlani,
+                Biyografi = model.Biyografi,
+                KlinikId = model.KlinikId
+            };
+
+            _baglam.Veterinerler.Add(veteriner);
+            await _baglam.SaveChangesAsync();
+
+            // Seçilen hizmetleri VeterinerHizmet ara tablosuna kaydet
+            foreach (var hizmetId in model.SeciliHizmetIdleri)
+            {
+                _baglam.VeterinerHizmetler.Add(new VeterinerHizmet
+                {
+                    VeterinerId = veteriner.Id,
+                    HizmetId = hizmetId
+                });
+            }
+            await _baglam.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Veterinerler));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> VeterinerDuzenle(int id)
+        {
+            var veteriner = await _baglam.Veterinerler
+                .Include(v => v.VeterinerHizmetler)
+                .FirstOrDefaultAsync(v => v.Id == id);
+
+            if (veteriner == null) return NotFound();
+
+            var model = new VeterinerFormVm
+            {
+                Id = veteriner.Id,
+                AdSoyad = veteriner.AdSoyad,
+                UzmanlikAlani = veteriner.UzmanlikAlani,
+                Biyografi = veteriner.Biyografi,
+                KlinikId = veteriner.KlinikId,
+                SeciliHizmetIdleri = veteriner.VeterinerHizmetler.Select(vh => vh.HizmetId).ToList()
+            };
+
+            ViewBag.Klinikler = new SelectList(await _baglam.Klinikler.ToListAsync(), "Id", "Ad", model.KlinikId);
+            ViewBag.Hizmetler = await _baglam.Hizmetler.ToListAsync();
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VeterinerDuzenle(VeterinerFormVm model)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Klinikler = new SelectList(await _baglam.Klinikler.ToListAsync(), "Id", "Ad", model.KlinikId);
+                ViewBag.Hizmetler = await _baglam.Hizmetler.ToListAsync();
+                return View(model);
+            }
+
+            var veteriner = await _baglam.Veterinerler
+                .Include(v => v.VeterinerHizmetler)
+                .FirstOrDefaultAsync(v => v.Id == model.Id);
+
+            if (veteriner == null) return NotFound();
+
+            veteriner.AdSoyad = model.AdSoyad;
+            veteriner.UzmanlikAlani = model.UzmanlikAlani;
+            veteriner.Biyografi = model.Biyografi;
+            veteriner.KlinikId = model.KlinikId;
+
+            // Eski hizmet atamalarını temizleyip yenilerini ekle
+            _baglam.VeterinerHizmetler.RemoveRange(veteriner.VeterinerHizmetler);
+            foreach (var hizmetId in model.SeciliHizmetIdleri)
+            {
+                _baglam.VeterinerHizmetler.Add(new VeterinerHizmet
+                {
+                    VeterinerId = veteriner.Id,
+                    HizmetId = hizmetId
+                });
+            }
+
+            await _baglam.SaveChangesAsync();
+            return RedirectToAction(nameof(Veterinerler));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VeterinerSil(int id)
+        {
+            var veteriner = await _baglam.Veterinerler
+                .Include(v => v.VeterinerHizmetler)
+                .Include(v => v.MusaitlikSaatleri)
+                .FirstOrDefaultAsync(v => v.Id == id);
+
+            if (veteriner != null)
+            {
+                _baglam.VeterinerHizmetler.RemoveRange(veteriner.VeterinerHizmetler);
+                _baglam.VeterinerMusaitlikler.RemoveRange(veteriner.MusaitlikSaatleri);
+                _baglam.Veterinerler.Remove(veteriner);
+                await _baglam.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Veterinerler));
+        }
+
+        // ==================== VETERİNER MÜSAİTLİK SAATLERİ ====================
+        [HttpGet]
+        public async Task<IActionResult> VeterinerMusaitlik(int id)
+        {
+            var veteriner = await _baglam.Veterinerler
+                .Include(v => v.MusaitlikSaatleri)
+                .FirstOrDefaultAsync(v => v.Id == id);
+
+            if (veteriner == null) return NotFound();
+            return View(veteriner);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MusaitlikEkle(int veterinerId, DayOfWeek gun, TimeSpan baslangicSaati, TimeSpan bitisSaati)
+        {
+            if (baslangicSaati >= bitisSaati)
+            {
+                TempData["Hata"] = "Başlangıç saati, bitiş saatinden önce olmalıdır.";
+                return RedirectToAction(nameof(VeterinerMusaitlik), new { id = veterinerId });
+            }
+
+            var yeniMusaitlik = new VeterinerMusaitlik
+            {
+                VeterinerId = veterinerId,
+                Gun = gun,
+                BaslangicSaati = baslangicSaati,
+                BitisSaati = bitisSaati
+            };
+
+            _baglam.VeterinerMusaitlikler.Add(yeniMusaitlik);
+            await _baglam.SaveChangesAsync();
+
+            return RedirectToAction(nameof(VeterinerMusaitlik), new { id = veterinerId });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MusaitlikSil(int id, int veterinerId)
+        {
+            var musaitlik = await _baglam.VeterinerMusaitlikler.FindAsync(id);
+            if (musaitlik != null)
+            {
+                _baglam.VeterinerMusaitlikler.Remove(musaitlik);
+                await _baglam.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(VeterinerMusaitlik), new { id = veterinerId });
         }
     }
 }

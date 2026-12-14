@@ -1,0 +1,46 @@
+﻿@model VeterinerKlinikSistemi.Models.GorunumModelleri.VeterinerFormVm
+@using VeterinerKlinikSistemi.Models.Varliklar
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+    var hizmetler = ViewBag.Hizmetler as List<Hizmet> ?? new List<Hizmet>();
+}
+
+<h2>Veteriner Hekim Düzenle</h2>
+<form asp-action="VeterinerDuzenle" method="post" class="col-md-6">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="KlinikId" class="form-label">Klinik</label>
+        <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AdSoyad" class="form-label">Ad Soyad</label>
+        <input asp-for="AdSoyad" class="form-control" />
+        <span asp-validation-for="AdSoyad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="UzmanlikAlani" class="form-label">Uzmanlık Alanı</label>
+        <input asp-for="UzmanlikAlani" class="form-control" />
+        <span asp-validation-for="UzmanlikAlani" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Biyografi" class="form-label">Biyografi</label>
+        <textarea asp-for="Biyografi" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label class="form-label d-block">Verebileceği Hizmetler</label>
+        @foreach (var h in hizmetler)
+        {
+            var seciliMi = Model.SeciliHizmetIdleri.Contains(h.Id);
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri" value="@h.Id" id="hizmet_@h.Id" @(seciliMi ? "checked" : "") />
+                <label class="form-check-label" for="hizmet_@h.Id">@h.Ad</label>
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-warning">Güncelle</button>
+    <a asp-action="Veterinerler" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

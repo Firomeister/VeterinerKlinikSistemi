@@ -1,0 +1,76 @@
+﻿@model VeterinerKlinikSistemi.Models.Varliklar.Veteriner
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+    var gunAdlari = new Dictionary<DayOfWeek, string>
+    {
+        { DayOfWeek.Monday, "Pazartesi" },
+        { DayOfWeek.Tuesday, "Salı" },
+        { DayOfWeek.Wednesday, "Çarşamba" },
+        { DayOfWeek.Thursday, "Perşembe" },
+        { DayOfWeek.Friday, "Cuma" },
+        { DayOfWeek.Saturday, "Cumartesi" },
+        { DayOfWeek.Sunday, "Pazar" }
+    };
+}
+
+<h2>@Model.AdSoyad - Müsaitlik Saatleri</h2>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="card p-3 mb-4 col-md-8">
+    <h5>Yeni Müsaitlik Ekle</h5>
+    <form asp-action="MusaitlikEkle" method="post" class="row g-3 align-items-end">
+        <input type="hidden" name="veterinerId" value="@Model.Id" />
+        <div class="col-md-4">
+            <label class="form-label">Gün</label>
+            <select name="gun" class="form-select">
+                @foreach (var g in gunAdlari)
+                {
+                    <option value="@((int)g.Key)">@g.Value</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Başlangıç</label>
+            <input type="time" name="baslangicSaati" class="form-control" value="09:00" required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Bitiş</label>
+            <input type="time" name="bitisSaati" class="form-control" value="17:00" required />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Ekle</button>
+        </div>
+    </form>
+</div>
+
+<table class="table table-bordered col-md-8">
+    <thead>
+        <tr>
+            <th>Gün</th>
+            <th>Saat Aralığı</th>
+            <th>İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var m in Model.MusaitlikSaatleri.OrderBy(x => x.Gun).ThenBy(x => x.BaslangicSaati))
+        {
+            <tr>
+                <td>@gunAdlari[m.Gun]</td>
+                <td>@m.BaslangicSaati.ToString(@"hh\:mm") - @m.BitisSaati.ToString(@"hh\:mm")</td>
+                <td>
+                    <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@m.Id" />
+                        <input type="hidden" name="veterinerId" value="@Model.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Veterinerler" class="btn btn-secondary">Veteriner Listesine Dön</a>
