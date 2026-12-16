@@ -1,12 +1,19 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace VeterinerKlinikSistemi.Models.GorunumModelleri
 {
-    public class RandevuOlusturVm : Controller
+    public class RandevuOlusturVm
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        [Required(ErrorMessage = "Evcil hayvan seçimi zorunludur.")]
+        public int EvcilHayvanId { get; set; }
+
+        [Required(ErrorMessage = "Veteriner seçimi zorunludur.")]
+        public int VeterinerId { get; set; }
+
+        [Required(ErrorMessage = "Hizmet seçimi zorunludur.")]
+        public int HizmetId { get; set; }
+
+        [Required(ErrorMessage = "Randevu tarih ve saati zorunludur.")]
+        public DateTime RandevuTarihi { get; set; } = DateTime.Now.AddDays(1).Date.AddHours(10);
     }
 }

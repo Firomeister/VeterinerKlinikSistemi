@@ -1,0 +1,47 @@
+﻿@model IEnumerable<VeterinerKlinikSistemi.Models.Varliklar.Randevu>
+@using VeterinerKlinikSistemi.Models.Varliklar
+@{
+    ViewData["Title"] = "Randevu Yönetimi";
+}
+
+<h2>Randevu Yönetimi (Admin / Veteriner)</h2>
+
+<table class="table table-bordered table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Tarih / Saat</th>
+            <th>Hasta Sahibi & Hayvan</th>
+            <th>Veteriner & Hizmet</th>
+            <th>Durum</th>
+            <th>İşlem / Muayene Notu</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>
+                    <strong>@r.EvcilHayvan?.Ad</strong> (@r.EvcilHayvan?.Tur)<br />
+                    <small class="text-muted">@r.EvcilHayvan?.Sahip?.AdSoyad</small>
+                </td>
+                <td>
+                    @r.Veteriner?.AdSoyad<br />
+                    <span class="badge bg-info text-dark">@r.Hizmet?.Ad (@r.Ucret.ToString("N2") ₺)</span>
+                </td>
+                <td><strong>@r.Durum</strong></td>
+                <td>
+                    <form asp-action="DurumGuncelle" method="post" class="d-flex flex-column gap-2">
+                        <input type="hidden" name="id" value="@r.Id" />
+                        <input type="text" name="muayeneNotu" value="@r.MuayeneNotu" class="form-control form-control-sm" placeholder="Muayene notu ekle..." />
+                        <div class="btn-group btn-group-sm">
+                            <button type="submit" name="yeniDurum" value="@((int)RandevuDurumu.Onaylandi)" class="btn btn-primary">Onayla</button>
+                            <button type="submit" name="yeniDurum" value="@((int)RandevuDurumu.Tamamlandi)" class="btn btn-success">Tamamla</button>
+                            <button type="submit" name="yeniDurum" value="@((int)RandevuDurumu.Reddedildi)" class="btn btn-danger">Reddet</button>
+                        </div>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
