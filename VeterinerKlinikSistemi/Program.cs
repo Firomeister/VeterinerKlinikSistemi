@@ -33,6 +33,12 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddScoped<VeterinerKlinikSistemi.Models.Servisler.VeterinerServisi>();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 
 // Başlangıç verilerini (Roller ve Admin hesabı) veritabanına ekle
@@ -60,5 +66,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp");
 
 app.Run();
