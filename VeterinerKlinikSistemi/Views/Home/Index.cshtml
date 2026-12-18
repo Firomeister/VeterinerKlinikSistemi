@@ -1,8 +1,53 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="p-5 mb-4 bg-light rounded-3 border shadow-sm">
+    <div class="container-fluid py-3 text-center">
+        <h1 class="display-5 fw-bold text-primary">Veteriner Kliniği Randevu Sistemi</h1>
+        <p class="col-md-8 mx-auto fs-5 text-muted mt-3">
+            Evcil hayvanlarınızın aşı takibini yapın, uzman veteriner hekimlerin müsaitlik saatlerini inceleyin ve saniyeler içinde online randevu oluşturun.
+        </p>
+
+        <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <a asp-controller="Randevu" asp-action="Olustur" class="btn btn-primary btn-lg px-4">Randevu Oluştur</a>
+                <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">Evcil Hayvanlarım</a>
+                <a asp-controller="Randevu" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">Randevularım</a>
+            }
+            else
+            {
+                <a asp-controller="Hesap" asp-action="GirisYap" class="btn btn-primary btn-lg px-4">Giriş Yap</a>
+                <a asp-controller="Hesap" asp-action="KayitOl" class="btn btn-outline-primary btn-lg px-4">Kayıt Ol</a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 text-center">
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">Online Randevu</h5>
+                <p class="card-text text-muted">Hizmet süresine göre otomatik çakışma kontrolü ile uygun hekim ve saati kolayca seçin.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">Aşı ve Hasta Takibi</h5>
+                <p class="card-text text-muted">Evcil hayvanlarınızın geçmiş ve yaklaşan aşı takvimini tek ekrandan güvenle takip edin.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">Uzman Kadro</h5>
+                <p class="card-text text-muted">Klinik, hizmet ve veteriner hekim müsaitlik planlamasıyla kesintisiz sağlık hizmeti alın.</p>
+            </div>
+        </div>
+    </div>
 </div>
